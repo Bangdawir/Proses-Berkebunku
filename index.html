@@ -1,0 +1,2500 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proses Berkebunku</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      transition: transform 0.3s ease-in-out;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      
+      .sidebar.sidebar-open {
+        transform: translateX(0);
+      }
+    }
+
+    .overlay {
+      transition: opacity 0.3s ease-in-out;
+    }
+
+    .modal {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .gradient-bg {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .plant-icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .journal-timeline::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #d1d5db;
+    }
+
+    .journal-entry {
+      position: relative;
+      padding-left: 48px;
+    }
+
+    .journal-entry::before {
+      content: '';
+      position: absolute;
+      left: 14px;
+      top: 8px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px #10b981;
+    }
+
+    .category-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100%;
+        z-index: 40;
+        width: 280px;
+      }
+      
+      .main-content {
+        width: 100%;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50">
+  <div id="app" class="w-full h-full flex"><!-- Sidebar -->
+   <aside id="sidebar" class="sidebar w-64 bg-white h-full fixed left-0 top-0 border-r border-gray-200 overflow-y-auto z-40 md:relative">
+    <div class="p-6">
+     <div class="flex items-center space-x-3 mb-8">
+      <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center text-white text-xl">
+       🌱
+      </div>
+      <h1 id="sidebarTitle" class="text-xl font-bold text-gray-800">Proses Berkebunku</h1>
+     </div>
+     <nav class="space-y-2"><button onclick="showPage('dashboard')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-600 transition"> <i class="fas fa-home w-5"></i> <span>Dashboard</span> </button> <button onclick="showPage('myPlants')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-600 transition"> <i class="fas fa-seedling w-5"></i> <span>Tanaman Saya</span> </button> <button onclick="showPage('library')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-600 transition"> <i class="fas fa-book w-5"></i> <span>Perpustakaan</span> </button> <button onclick="showPage('planner')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-600 transition"> <i class="fas fa-calendar w-5"></i> <span>Kalender Tanam</span> </button> <button onclick="showPage('diagnosis')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-600 transition"> <i class="fas fa-stethoscope w-5"></i> <span>Diagnosis</span> </button> <button onclick="showPage('learning')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-600 transition"> <i class="fas fa-graduation-cap w-5"></i> <span>Pusat Belajar</span> </button>
+     </nav>
+    </div>
+   </aside><!-- Overlay for mobile -->
+   <div id="overlay" class="overlay fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden" onclick="toggleSidebar()"></div><!-- Main Content -->
+   <main class="main-content flex-1 w-full overflow-y-auto"><!-- Mobile Header -->
+    <header class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-20"><button onclick="toggleSidebar()" class="text-gray-700 p-2"> <i class="fas fa-bars text-xl"></i> </button>
+     <h1 id="mobileTitle" class="text-lg font-bold text-gray-800">Proses Berkebunku</h1>
+     <div class="w-10"></div>
+    </header>
+    <div class="p-4 md:p-8"><!-- Dashboard Page -->
+     <div id="dashboardPage" class="page"><!-- Dynamic Banner -->
+      <div class="gradient-bg rounded-2xl p-6 md:p-8 mb-6 text-white shadow-lg">
+       <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div class="mb-4 md:mb-0">
+         <h2 id="greeting" class="text-2xl md:text-3xl font-bold mb-2">Selamat Pagi! 🌅</h2>
+         <p id="welcomeText" class="text-green-50 text-sm md:text-base">Selamat datang di jurnal kebun Anda</p>
+        </div>
+        <div class="flex flex-col items-start md:items-end space-y-2">
+         <div class="flex items-center space-x-2 text-sm md:text-base"><i class="fas fa-clock"></i> <span id="currentTime">00:00:00</span>
+         </div>
+         <div class="flex items-center space-x-2 text-sm md:text-base"><i class="fas fa-calendar"></i> <span id="currentDate">1 Januari 2024</span>
+         </div>
+         <div class="flex items-center space-x-2 text-sm md:text-base"><i class="fas fa-cloud-sun"></i> <span id="weather">Cerah, 28°C</span>
+         </div>
+        </div>
+       </div>
+      </div><!-- Stats Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+       <div class="bg-white rounded-xl p-4 md:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+         <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-green-600"><i class="fas fa-seedling"></i>
+         </div>
+        </div>
+        <p class="text-gray-500 text-xs md:text-sm">Total Tanaman</p>
+        <p id="totalPlants" class="text-xl md:text-2xl font-bold text-gray-800">0</p>
+       </div>
+       <div class="bg-white rounded-xl p-4 md:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+         <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600"><i class="fas fa-book-open"></i>
+         </div>
+        </div>
+        <p class="text-gray-500 text-xs md:text-sm">Total Jurnal</p>
+        <p id="totalJournals" class="text-xl md:text-2xl font-bold text-gray-800">0</p>
+       </div>
+       <div class="bg-white rounded-xl p-4 md:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+         <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center text-yellow-600"><i class="fas fa-heart"></i>
+         </div>
+        </div>
+        <p class="text-gray-500 text-xs md:text-sm">Sehat</p>
+        <p id="healthyPlants" class="text-xl md:text-2xl font-bold text-gray-800">0</p>
+       </div>
+       <div class="bg-white rounded-xl p-4 md:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+         <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600"><i class="fas fa-chart-line"></i>
+         </div>
+        </div>
+        <p class="text-gray-500 text-xs md:text-sm">Tumbuh Aktif</p>
+        <p id="activePlants" class="text-xl md:text-2xl font-bold text-gray-800">0</p>
+       </div>
+      </div><!-- My Plants Preview -->
+      <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+       <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-gray-800">Tanaman Saya</h3><button onclick="showPage('myPlants')" class="text-green-600 hover:text-green-700 text-sm font-medium"> Lihat Semua <i class="fas fa-arrow-right ml-1"></i> </button>
+       </div>
+       <div id="plantPreview" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="text-center py-8 text-gray-400 col-span-full"><i class="fas fa-seedling text-4xl mb-2"></i>
+         <p>Belum ada tanaman. Tambahkan tanaman pertama Anda!</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- My Plants Page -->
+     <div id="myPlantsPage" class="page hidden">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+       <h2 class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Tanaman Saya</h2><button onclick="showAddPlantModal()" class="btn-primary text-white px-6 py-3 rounded-xl font-medium shadow-lg w-full md:w-auto"> <i class="fas fa-plus mr-2"></i>Tambah Tanaman </button>
+      </div>
+      <div id="myPlantsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+       <div class="text-center py-12 text-gray-400 col-span-full"><i class="fas fa-seedling text-5xl mb-3"></i>
+        <p class="text-lg">Belum ada tanaman</p>
+        <p class="text-sm mt-2">Klik tombol "Tambah Tanaman" untuk memulai</p>
+       </div>
+      </div>
+     </div><!-- Plant Detail Page -->
+     <div id="plantDetailPage" class="page hidden"><button onclick="showPage('myPlants')" class="text-gray-600 hover:text-gray-800 mb-4 flex items-center"> <i class="fas fa-arrow-left mr-2"></i>Kembali ke Tanaman Saya </button>
+      <div id="plantDetailContent"></div>
+     </div><!-- Library Page -->
+     <div id="libraryPage" class="page hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Perpustakaan Tanaman</h2>
+      <div class="bg-white rounded-xl p-4 mb-6 shadow-sm">
+       <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1"><i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i> <input type="text" id="librarySearch" placeholder="Cari tanaman..." class="search-input w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl" oninput="filterLibrary()">
+        </div>
+        <div class="relative md:w-64"><i class="fas fa-filter absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i> <select id="categoryFilter" class="search-input w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl appearance-none bg-white cursor-pointer" onchange="filterLibrary()"> <option value="all">Semua Kategori</option> <option value="vegetables">Sayuran</option> <option value="fruits">Buah-buahan</option> <option value="medicinal">Tanaman Obat</option> </select> <i class="fas fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+        </div>
+       </div>
+      </div>
+      <div class="space-y-6"><!-- Vegetables -->
+       <div>
+        <h3 id="vegetablesHeader" class="text-lg font-bold text-gray-800 mb-4 flex items-center"><span class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">🥬</span> Sayuran</h3>
+        <div id="vegetablesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🌶️
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Cabai</h4>
+          <p class="text-sm text-gray-600 mb-3">Tanaman cabai memerlukan sinar matahari penuh dan penyiraman teratur. Panen dalam 75-90 hari.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Teratur, jaga kelembaban</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-red-100 rounded-xl">
+            🍅
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Tomat</h4>
+          <p class="text-sm text-gray-600 mb-3">Tomat tumbuh baik dengan penyangga dan pemangkasan rutin. Panen dalam 60-85 hari.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Konsisten, hindari daun basah</p>
+           <p>🌱 Tanah: Kaya nutrisi, pH 6-6.8</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🥬
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Sawi</h4>
+          <p class="text-sm text-gray-600 mb-3">Sawi tumbuh cepat dan cocok untuk pemula. Panen dalam 30-40 hari setelah tanam.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Parsial hingga penuh</p>
+           <p>💧 Air: Teratur, jaga tanah lembab</p>
+           <p>🌱 Tanah: Gembur, pH 6-7.5</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🌿
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Seledri</h4>
+          <p class="text-sm text-gray-600 mb-3">Seledri cocok ditanam di pot, tumbuh baik di tempat teduh sebagian. Panen dalam 85-120 hari.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Parsial (4-6 jam)</p>
+           <p>💧 Air: Sering, jaga tanah lembab</p>
+           <p>🌱 Tanah: Kaya humus, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🥬
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Kangkung</h4>
+          <p class="text-sm text-gray-600 mb-3">Kangkung tumbuh sangat cepat dan mudah dirawat. Cocok untuk hidroponik. Panen dalam 25-30 hari.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh hingga parsial</p>
+           <p>💧 Air: Banyak, suka lembab</p>
+           <p>🌱 Tanah: Subur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🫘
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Kacang Panjang</h4>
+          <p class="text-sm text-gray-600 mb-3">Kacang panjang memerlukan penyangga untuk merambat. Panen dalam 60-70 hari setelah tanam.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Teratur, hindari genangan</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-purple-100 rounded-xl">
+            🍆
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Terong</h4>
+          <p class="text-sm text-gray-600 mb-3">Terong memerlukan sinar matahari penuh dan pupuk berkala. Panen dalam 70-85 hari.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Teratur, jaga kelembaban</p>
+           <p>🌱 Tanah: Subur, pH 5.5-6.5</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🫛
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Buncis</h4>
+          <p class="text-sm text-gray-600 mb-3">Buncis tumbuh cepat dan cocok untuk pemula. Ada jenis rambat dan tidak. Panen dalam 50-60 hari.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Sedang, hindari genangan</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-red-100 rounded-xl">
+            ���
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Bawang Merah</h4>
+          <p class="text-sm text-gray-600 mb-3">Bawang merah cocok ditanam dari umbi. Perlukan drainase baik. Panen dalam 60-90 hari.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Sedang, jangan terlalu basah</p>
+           <p>🌱 Tanah: Gembur, pH 6-6.8</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🧅
+           </div><span class="category-badge bg-green-100 text-green-700">Sayuran</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Daun Bawang</h4>
+          <p class="text-sm text-gray-600 mb-3">Daun bawang sangat mudah tumbuh dan bisa dipanen berkali-kali. Panen dalam 60-80 hari.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Parsial hingga penuh</p>
+           <p>💧 Air: Teratur, jaga kelembaban</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+        </div>
+       </div><!-- Fruits -->
+       <div>
+        <h3 id="fruitsHeader" class="text-lg font-bold text-gray-800 mb-4 flex items-center"><span class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">🍎</span> Buah-buahan</h3>
+        <div id="fruitsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-red-100 rounded-xl">
+            🍉
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Semangka</h4>
+          <p class="text-sm text-gray-600 mb-3">Semangka memerlukan ruang luas untuk merambat. Berbuah dalam 70-100 hari setelah tanam.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (8+ jam)</p>
+           <p>💧 Air: Teratur, kurangi saat berbuah</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🍈
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Melon</h4>
+          <p class="text-sm text-gray-600 mb-3">Melon tumbuh baik dengan penyangga. Buah matang dalam 70-90 hari dengan perawatan optimal.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (8+ jam)</p>
+           <p>💧 Air: Teratur, jaga kelembaban</p>
+           <p>🌱 Tanah: Subur, pH 6-6.8</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-orange-100 rounded-xl">
+            🍊
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Pepaya</h4>
+          <p class="text-sm text-gray-600 mb-3">Pepaya tumbuh cepat dan produktif. Mulai berbuah dalam 6-9 bulan setelah tanam.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Teratur, hindari genangan</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-pink-100 rounded-xl">
+            🍎
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Jambu Air</h4>
+          <p class="text-sm text-gray-600 mb-3">Jambu air cocok ditanam di pot besar atau lahan. Berbuah dalam 2-3 tahun.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Teratur, suka lembab</p>
+           <p>🌱 Tanah: Subur, pH 6-7.5</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🍏
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Jambu Biji</h4>
+          <p class="text-sm text-gray-600 mb-3">Jambu biji mudah dirawat dan produktif. Berbuah dalam 2-3 tahun, bisa dipanen berkali-kali.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Sedang, tahan kekeringan</p>
+           <p>🌱 Tanah: Beragam, pH 5-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-yellow-100 rounded-xl">
+            🌽
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Jagung</h4>
+          <p class="text-sm text-gray-600 mb-3">Jagung tumbuh tegak dan cepat. Panen dalam 60-90 hari setelah tanam dari biji.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Teratur, butuh banyak air</p>
+           <p>🌱 Tanah: Subur, pH 5.8-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🍋
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Jeruk Nipis</h4>
+          <p class="text-sm text-gray-600 mb-3">Jeruk nipis cocok di pot, mudah dirawat. Mulai berbuah dalam 1-2 tahun.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Sedang, jangan terlalu basah</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-orange-100 rounded-xl">
+            🍊
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Jeruk</h4>
+          <p class="text-sm text-gray-600 mb-3">Jeruk manis cocok di pot besar atau lahan. Berbuah dalam 1-3 tahun tergantung varietas.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (8+ jam)</p>
+           <p>💧 Air: Teratur, drainase baik</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🥒
+           </div><span class="category-badge bg-orange-100 text-orange-700">Buah</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Timun</h4>
+          <p class="text-sm text-gray-600 mb-3">Timun tumbuh merambat, perlu penyangga. Panen dalam 50-70 hari setelah tanam.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Banyak, jaga kelembaban</p>
+           <p>🌱 Tanah: Subur, pH 6-7</p>
+          </div>
+         </div>
+        </div>
+       </div><!-- Medicinal -->
+       <div>
+        <h3 id="medicinalHeader" class="text-lg font-bold text-gray-800 mb-4 flex items-center"><span class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">🌿</span> Tanaman Obat</h3>
+        <div id="medicinalGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-orange-100 rounded-xl">
+            🫚
+           </div><span class="category-badge bg-purple-100 text-purple-700">Obat</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Jahe</h4>
+          <p class="text-sm text-gray-600 mb-3">Rimpang berkhasiat untuk masuk angin dan pencernaan. Panen dalam 8-10 bulan setelah tanam.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Parsial (teduh sebagian)</p>
+           <p>💧 Air: Teratur, jaga kelembaban</p>
+           <p>🌱 Tanah: Gembur, pH 6-6.8</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-yellow-100 rounded-xl">
+            🌱
+           </div><span class="category-badge bg-purple-100 text-purple-700">Obat</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Lengkuas</h4>
+          <p class="text-sm text-gray-600 mb-3">Rimpang aromatik untuk bumbu dan obat tradisional. Panen dalam 10-12 bulan.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Parsial hingga penuh</p>
+           <p>💧 Air: Teratur, suka lembab</p>
+           <p>🌱 Tanah: Subur, pH 5.5-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-orange-100 rounded-xl">
+            🌿
+           </div><span class="category-badge bg-purple-100 text-purple-700">Obat</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Temulawak</h4>
+          <p class="text-sm text-gray-600 mb-3">Obat herbal untuk liver dan stamina. Rimpang dipanen setelah 8-12 bulan.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Teduh sebagian</p>
+           <p>💧 Air: Teratur, jaga kelembaban</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-yellow-100 rounded-xl">
+            🧡
+           </div><span class="category-badge bg-purple-100 text-purple-700">Obat</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Kunyit</h4>
+          <p class="text-sm text-gray-600 mb-3">Rimpang kuning untuk anti-inflamasi dan jamu. Panen dalam 7-10 bulan.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Parsial (teduh sebagian)</p>
+           <p>💧 Air: Teratur, hindari genangan</p>
+           <p>🌱 Tanah: Gembur, pH 6-7.5</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🌾
+           </div><span class="category-badge bg-purple-100 text-purple-700">Obat</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Sereh</h4>
+          <p class="text-sm text-gray-600 mb-3">Aromatik untuk teh dan masakan. Batang dipanen setelah 3-4 bulan, bisa dipanen berkali-kali.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Penuh (6-8 jam)</p>
+           <p>💧 Air: Teratur, tahan kekeringan</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-green-100 rounded-xl">
+            🍃
+           </div><span class="category-badge bg-purple-100 text-purple-700">Obat</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Sirih</h4>
+          <p class="text-sm text-gray-600 mb-3">Tanaman merambat untuk antiseptik dan kesehatan mulut. Daun dipanen setelah 6-8 bulan.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Teduh hingga parsial</p>
+           <p>💧 Air: Teratur, suka lembab</p>
+           <p>🌱 Tanah: Subur, pH 6-7</p>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+          <div class="flex items-start justify-between mb-4">
+           <div class="plant-icon bg-yellow-100 rounded-xl">
+            🌿
+           </div><span class="category-badge bg-purple-100 text-purple-700">Obat</span>
+          </div>
+          <h4 class="font-bold text-gray-800 mb-2">Kencur</h4>
+          <p class="text-sm text-gray-600 mb-3">Rimpang untuk obat batuk dan beras kencur. Panen dalam 8-10 bulan setelah tanam.</p>
+          <div class="text-xs text-gray-500 space-y-1">
+           <p>☀️ Sinar: Teduh sebagian</p>
+           <p>💧 Air: Sedang, jangan terlalu basah</p>
+           <p>🌱 Tanah: Gembur, pH 6-7</p>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Planner Page -->
+     <div id="plannerPage" class="page hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Kalender Tanam</h2>
+      <div class="bg-white rounded-xl p-6 shadow-sm">
+       <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-6">
+        <div class="flex items-center space-x-4 mb-4 md:mb-0"><button onclick="changeMonth(-1)" class="w-10 h-10 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center"> <i class="fas fa-chevron-left"></i> </button>
+         <h3 id="calendarMonth" class="text-xl font-bold text-gray-800">Januari 2024</h3><button onclick="changeMonth(1)" class="w-10 h-10 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center"> <i class="fas fa-chevron-right"></i> </button>
+        </div><button onclick="showAddPlanModal()" class="btn-primary text-white px-4 py-2 rounded-xl text-sm w-full md:w-auto"> <i class="fas fa-plus mr-2"></i>Jadwalkan Aktivitas </button>
+       </div>
+       <div class="grid grid-cols-7 gap-2 mb-2">
+        <div class="text-center text-xs font-semibold text-gray-600 py-2">
+         Min
+        </div>
+        <div class="text-center text-xs font-semibold text-gray-600 py-2">
+         Sen
+        </div>
+        <div class="text-center text-xs font-semibold text-gray-600 py-2">
+         Sel
+        </div>
+        <div class="text-center text-xs font-semibold text-gray-600 py-2">
+         Rab
+        </div>
+        <div class="text-center text-xs font-semibold text-gray-600 py-2">
+         Kam
+        </div>
+        <div class="text-center text-xs font-semibold text-gray-600 py-2">
+         Jum
+        </div>
+        <div class="text-center text-xs font-semibold text-gray-600 py-2">
+         Sab
+        </div>
+       </div>
+       <div id="calendarGrid" class="grid grid-cols-7 gap-2"><!-- Calendar cells will be generated here -->
+       </div>
+      </div>
+      <div class="mt-6 bg-white rounded-xl p-6 shadow-sm">
+       <h3 class="font-bold text-gray-800 mb-4">Aktivitas Mendatang</h3>
+       <div id="upcomingActivities" class="space-y-3">
+        <p class="text-gray-400 text-center py-4">Belum ada aktivitas terjadwal</p>
+       </div>
+      </div>
+      <div class="mt-6 bg-white rounded-xl p-6 shadow-sm">
+       <h3 class="font-bold text-gray-800 mb-4">Semua Jadwal Aktivitas</h3>
+       <div id="allPlannedActivities" class="space-y-3">
+        <p class="text-gray-400 text-center py-4">Belum ada aktivitas terjadwal</p>
+       </div>
+      </div>
+     </div>
+     <!-- Diagnosis Page -->
+<div id="diagnosisPage" class="page hidden">
+  <h2 class="text-3xl font-extrabold text-gray-800 mb-8 tracking-wide">
+    🌿 Diagnosis Masalah & Solusi Tanaman
+  </h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+
+    <!-- Card 1 – Daun Menguning -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-1 transition transform">
+      <img src="1.1.jpeg"
+           class="rounded-t-2xl w-full h-48 object-cover"
+           alt="Daun Menguning">
+
+      <div class="p-5">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">🍃 Daun Menguning</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Daun berubah kuning biasanya menandakan kurang nutrisi atau pola siram yang salah.
+        </p>
+
+        <div class="bg-green-50 p-4 rounded-xl border border-green-200">
+          <h4 class="text-green-800 font-semibold mb-2">Solusi:</h4>
+          <ul class="text-sm text-green-700 space-y-1 ml-1">
+            <li>• Tambahkan pupuk nitrogen (UREA/kompos matang)</li>
+            <li>• Siram hanya saat tanah kering</li>
+            <li>• Tambah intensitas cahaya matahari</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 – Daun Layu -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-1 transition transform">
+      <img src="2.2.jpeg"
+           class="rounded-t-2xl w-full h-48 object-cover"
+           alt="Daun Layu">
+
+      <div class="p-5">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">🥀 Daun Layu</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Layu dapat terjadi karena kekurangan air, akar busuk, atau suhu panas.
+        </p>
+
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <h4 class="text-blue-800 font-semibold mb-2">Solusi:</h4>
+          <ul class="text-sm text-blue-700 space-y-1 ml-1">
+            <li>• Siram jika media benar-benar kering</li>
+            <li>• Ganti media bila akar busuk</li>
+            <li>• Pindahkan ke area lebih teduh</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 – Bercak Daun -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-1 transition transform">
+      <img src="3.3.jpeg"
+           class="rounded-t-2xl w-full h-48 object-cover"
+           alt="Bercak Daun">
+
+      <div class="p-5">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">🔴 Bercak Pada Daun</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Bercak coklat/hitam umumnya disebabkan jamur atau bakteri.
+        </p>
+
+        <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+          <h4 class="text-red-800 font-semibold mb-2">Solusi:</h4>
+          <ul class="text-sm text-red-700 space-y-1 ml-1">
+            <li>• Semprot fungisida organik (serai/kunyit)</li>
+            <li>• Pangkas daun yang terinfeksi</li>
+            <li>• Tingkatkan sirkulasi udara</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 – Daun Berlubang / Hama -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-1 transition transform">
+      <img src="4.4.jpeg"
+           class="rounded-t-2xl w-full h-48 object-cover"
+           alt="Daun Berlubang">
+
+      <div class="p-5">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">🐛 Daun Berlubang</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Biasanya disebabkan ulat, belalang, kutu daun, atau kumbang kecil.
+        </p>
+
+        <div class="bg-orange-50 p-4 rounded-xl border border-orange-200">
+          <h4 class="text-orange-800 font-semibold mb-2">Solusi:</h4>
+          <ul class="text-sm text-orange-700 space-y-1 ml-1">
+            <li>• Semprot larutan bawang putih</li>
+            <li>• Gunakan neem oil</li>
+            <li>• Periksa daun bagian bawah</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 – Jamur Putih / Powdery Mildew -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-1 transition transform">
+      <img src="5.5.jpeg"
+           class="rounded-t-2xl w-full h-48 object-cover"
+           alt="Jamur Putih">
+
+      <div class="p-5">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">🦠 Daun Putih / Berdebu</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Ini adalah gejala Powdery Mildew, jamur yang cepat menyebar.
+        </p>
+
+        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+          <h4 class="text-purple-800 font-semibold mb-2">Solusi:</h4>
+          <ul class="text-sm text-purple-700 space-y-1 ml-1">
+            <li>• Semprot larutan susu + air (1:9)</li>
+            <li>• Tambahkan cahaya & ventilasi</li>
+            <li>• Gunakan fungisida organik</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6 – Pertumbuhan Lambat -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-2xl hover:-translate-y-1 transition transform">
+      <img src="6.6.jpeg"
+           class="rounded-t-2xl w-full h-48 object-cover"
+           alt="Pertumbuhan Lambat">
+
+      <div class="p-5">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">🌱 Pertumbuhan Terhambat</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Umumnya karena nutrisi kurang, cahaya kurang, atau pot terlalu kecil.
+        </p>
+
+        <div class="bg-teal-50 p-4 rounded-xl border border-teal-200">
+          <h4 class="text-teal-800 font-semibold mb-2">Solusi:</h4>
+          <ul class="text-sm text-teal-700 space-y-1 ml-1">
+            <li>• Tambahkan kompos / pupuk NPK</li>
+            <li>• Ganti pot ke ukuran lebih besar</li>
+            <li>• Tambahkan cahaya matahari</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+     <!-- Learning Page (Instagram Style) -->
+<div id="learningPage" class="page hidden">
+  <h2 class="text-2xl font-bold text-gray-800 mb-6">Pusat Belajar</h2>
+
+  <!-- STORY / HIGHLIGHT -->
+  <div class="flex space-x-6 overflow-x-auto pb-4">
+    
+    <!-- Story Item -->
+    <div class="flex flex-col items-center cursor-pointer">
+      <div class="w-20 h-20 rounded-full border-4 border-green-500 p-1">
+        <img src="infarm.jpeg"
+             class="w-full h-full rounded-full object-cover">
+      </div>
+      <p class="text-xs mt-2 font-semibold text-gray-700">infarm.id</p>
+    </div>
+
+    <div class="flex flex-col items-center cursor-pointer">
+      <div class="w-20 h-20 rounded-full border-4 border-blue-500 p-1">
+        <img src="hanz.jpeg"
+             class="w-full h-full rounded-full object-cover">
+      </div>
+      <p class="text-xs mt-2 font-semibold text-gray-700">hanzgarden.id</p>
+    </div>
+
+    <div class="flex flex-col items-center cursor-pointer">
+      <div class="w-20 h-20 rounded-full border-4 border-pink-500 p-1">
+        <img src="mewalik.jpeg"
+             class="w-full h-full rounded-full object-cover">
+      </div>
+      <p class="text-xs mt-2 font-semibold text-gray-700">mewalik</p>
+    </div>
+
+    <!-- Tambahkan akun lain jika perlu -->
+
+  </div>
+
+  <!-- IG FEED STYLE -->
+  <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+    
+    <!-- Post Card -->
+     <!-- Card 1: Cara Merawat Tanah Auto Subur -->
+    <a href="https://www.instagram.com/reel/DMAaJEoR2w8/?igsh=eWE1eGNkNW1qdW93" target="_blank"
+       class="bg-white rounded-xl overflow-hidden shadow-sm card-hover block">
+      <div class="h-40 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+        <img src="1.jpeg" class="w-28 h-28 rounded-full border-4 border-white shadow-md" />
+      </div>
+      <div class="p-6">
+        <span class="text-xs font-semibold text-green-600 bg-green-100 px-3 py-1 rounded-full">
+          Perawatan Tanah
+        </span>
+        <h3 class="font-bold text-gray-800 mt-3 mb-2">Cara Merawat Tanah Auto Subur</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Tips membuat tanah gembur & subur menggunakan bahan sederhana seperti kompos, kulit telur, dan air beras.
+        </p>
+        <p class="text-green-600 text-sm font-medium">Lihat di Instagram →</p>
+      </div>
+    </a>
+
+    <!-- Card 2: Cabai Tua Bisa Tumbuh Muda Kembali -->
+    <a href="https://www.instagram.com/reel/DPtV90YAU1y/?igsh=Y3F2dWwwbHZkYm1l" target="_blank"
+       class="bg-white rounded-xl overflow-hidden shadow-sm card-hover block">
+      <div class="h-40 bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
+        <img src="2.jpeg" class="w-28 h-28 rounded-full border-4 border-white shadow-md" />
+      </div>
+      <div class="p-6">
+        <span class="text-xs font-semibold text-red-600 bg-red-100 px-3 py-1 rounded-full">
+          Tanaman Cabai
+        </span>
+        <h3 class="font-bold text-gray-800 mt-3 mb-2">Cabai Tua Bisa Tumbuh Muda Lagi</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Teknik memangkas batang tua, peremajaan akar, dan pemupukan cair sehingga cabai bisa tumbuh tunas baru.
+        </p>
+        <p class="text-red-600 text-sm font-medium">Lihat di Instagram →</p>
+      </div>
+    </a>
+
+    <!-- Card 3: Tips Menanam Seledri -->
+    <a href="https://www.instagram.com/reel/DPYzeVtgaQL/?igsh=Y25qazFkamJjYWtw" target="_blank"
+       class="bg-white rounded-xl overflow-hidden shadow-sm card-hover block">
+      <div class="h-40 bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center">
+        <img src="3.jpeg" class="w-28 h-28 rounded-full border-4 border-white shadow-md" />
+      </div>
+      <div class="p-6">
+        <span class="text-xs font-semibold text-yellow-600 bg-yellow-100 px-3 py-1 rounded-full">
+          Seledri
+        </span>
+        <h3 class="font-bold text-gray-800 mt-3 mb-2">Tips Menanam Seledri Anti Gagal</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Cara cepat menanam seledri agar subur: media gembur, lembap, cahaya cukup, dan penyiraman rutin.
+        </p>
+        <p class="text-yellow-600 text-sm font-medium">Lihat di Instagram →</p>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+    </div>
+   </main>
+  </div><!-- Add Plan Modal -->
+  <div id="addPlanModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+   <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl max-h-full overflow-y-auto">
+    <div class="p-6 border-b border-gray-200">
+     <h3 class="text-xl font-bold text-gray-800">Jadwalkan Aktivitas</h3>
+    </div>
+    <div class="p-6 space-y-4">
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Jenis Aktivitas</label> <select id="planActivity" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"> <option value="buySeeds">🛒 Pembelian Bibit</option> <option value="planting">🌱 Penanaman</option> <option value="harvest">🌾 Masa Panen</option> <option value="soilPrep">🏗️ Persiapan Tanah</option> <option value="irrigation">💧 Sistem Irigasi</option> <option value="maintenance">🔧 Perawatan Berkala</option> <option value="workshop">📚 Workshop/Pelatihan</option> <option value="other">📋 Lainnya</option> </select>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label> <input type="date" id="planDate" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Waktu (Opsional)</label> <input type="time" id="planTime" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Catatan</label> <textarea id="planNotes" rows="3" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Tambahkan catatan untuk aktivitas ini..."></textarea>
+     </div>
+    </div>
+    <div class="p-6 border-t border-gray-200 flex space-x-3"><button onclick="closeAddPlanModal()" class="flex-1 px-6 py-3 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50"> Batal </button> <button onclick="savePlan()" class="flex-1 btn-primary text-white px-6 py-3 rounded-xl font-medium"> <span id="savePlanBtnText">Simpan</span> </button>
+    </div>
+   </div>
+  </div><!-- Edit Plan Modal -->
+  <div id="editPlanModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+   <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl max-h-full overflow-y-auto">
+    <div class="p-6 border-b border-gray-200">
+     <h3 class="text-xl font-bold text-gray-800">Edit Aktivitas</h3>
+    </div>
+    <div class="p-6 space-y-4">
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Jenis Aktivitas</label> <select id="editPlanActivity" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"> <option value="buySeeds">🛒 Pembelian Bibit</option> <option value="planting">🌱 Penanaman</option> <option value="harvest">🌾 Masa Panen</option> <option value="soilPrep">🏗️ Persiapan Tanah</option> <option value="irrigation">💧 Sistem Irigasi</option> <option value="maintenance">🔧 Perawatan Berkala</option> <option value="workshop">📚 Workshop/Pelatihan</option> <option value="other">📋 Lainnya</option> </select>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label> <input type="date" id="editPlanDate" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Waktu (Opsional)</label> <input type="time" id="editPlanTime" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Catatan</label> <textarea id="editPlanNotes" rows="3" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+     </div>
+     <div><label class="flex items-center space-x-2"> <input type="checkbox" id="editPlanCompleted" class="w-4 h-4 text-green-600 rounded border-gray-300 focus:ring-green-500"> <span class="text-sm font-medium text-gray-700">Tandai sebagai selesai</span> </label>
+     </div>
+    </div>
+    <div class="p-6 border-t border-gray-200 flex space-x-3"><button onclick="closeEditPlanModal()" class="flex-1 px-6 py-3 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50"> Batal </button> <button onclick="updatePlan()" class="flex-1 btn-primary text-white px-6 py-3 rounded-xl font-medium"> <span id="updatePlanBtnText">Update</span> </button>
+    </div>
+   </div>
+  </div><!-- Add Plant Modal -->
+  <div id="addPlantModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+   <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl max-h-full overflow-y-auto">
+    <div class="p-6 border-b border-gray-200">
+     <h3 class="text-xl font-bold text-gray-800">Tambah Tanaman Baru</h3>
+    </div>
+    <div class="p-6 space-y-4">
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Nama Tanaman</label> <input type="text" id="plantName" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Contoh: Cabai Merah">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Kategori</label> <select id="plantCategory" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"> <option value="vegetables">Sayuran</option> <option value="fruits">Buah-buahan</option> <option value="medicinal">Tanaman Obat</option> </select>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Tanam</label> <input type="date" id="plantedDate" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label> <input type="text" id="plantLocation" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Contoh: Pot Halaman Depan">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Emoji/Icon</label> <input type="text" id="plantIcon" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Contoh: 🌶️" maxlength="2">
+     </div>
+    </div>
+    <div class="p-6 border-t border-gray-200 flex space-x-3"><button onclick="closeAddPlantModal()" class="flex-1 px-6 py-3 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50"> Batal </button> <button onclick="savePlant()" class="flex-1 btn-primary text-white px-6 py-3 rounded-xl font-medium"> <span id="savePlantBtnText">Simpan</span> </button>
+    </div>
+   </div>
+  </div><!-- Add Journal Modal -->
+  <div id="addJournalModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+   <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl max-h-full overflow-y-auto">
+    <div class="p-6 border-b border-gray-200">
+     <h3 class="text-xl font-bold text-gray-800">Tambah Catatan Jurnal</h3>
+    </div>
+    <div class="p-6 space-y-4">
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label> <input type="date" id="journalDate" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Catatan</label> <textarea id="journalNote" rows="3" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Tulis pengamatan Anda..."></textarea>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Tinggi (cm)</label> <input type="number" id="journalHeight" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="0">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Daun</label> <input type="number" id="journalLeafCount" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="0">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Kesehatan</label> <select id="journalHealth" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"> <option value="excellent">Sangat Baik</option> <option value="good">Baik</option> <option value="fair">Cukup</option> <option value="poor">Buruk</option> </select>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Observasi Perilaku</label> <textarea id="journalObservation" rows="2" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Perilaku atau kondisi khusus..."></textarea>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Foto Tanaman (Opsional)</label>
+      <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-green-500 transition"><input type="file" id="journalImageInput" accept="image/*" class="hidden" onchange="previewJournalImage(event)">
+       <div id="journalImagePreview" class="hidden mb-3"><img id="journalImagePreviewImg" src="" alt="Preview" class="max-h-40 mx-auto rounded-lg">
+       </div><button type="button" onclick="document.getElementById('journalImageInput').click()" class="text-green-600 hover:text-green-700 font-medium text-sm"> <i class="fas fa-camera mr-2"></i>Pilih Foto </button> <button type="button" id="removeJournalImageBtn" onclick="removeJournalImage()" class="hidden ml-3 text-red-600 hover:text-red-700 font-medium text-sm"> <i class="fas fa-times mr-1"></i>Hapus </button>
+       <p class="text-xs text-gray-500 mt-2">JPG, PNG, atau GIF (Max 5MB)</p>
+      </div>
+     </div>
+    </div>
+    <div class="p-6 border-t border-gray-200 flex space-x-3"><button onclick="closeAddJournalModal()" class="flex-1 px-6 py-3 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50"> Batal </button> <button onclick="saveJournal()" class="flex-1 btn-primary text-white px-6 py-3 rounded-xl font-medium"> <span id="saveJournalBtnText">Simpan</span> </button>
+    </div>
+   </div>
+  </div><!-- Edit Journal Modal -->
+  <div id="editJournalModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+   <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl max-h-full overflow-y-auto">
+    <div class="p-6 border-b border-gray-200">
+     <h3 class="text-xl font-bold text-gray-800">Edit Catatan Jurnal</h3>
+    </div>
+    <div class="p-6 space-y-4">
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label> <input type="date" id="editJournalDate" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Catatan</label> <textarea id="editJournalNote" rows="3" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Tinggi (cm)</label> <input type="number" id="editJournalHeight" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Daun</label> <input type="number" id="editJournalLeafCount" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Kesehatan</label> <select id="editJournalHealth" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"> <option value="excellent">Sangat Baik</option> <option value="good">Baik</option> <option value="fair">Cukup</option> <option value="poor">Buruk</option> </select>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Observasi Perilaku</label> <textarea id="editJournalObservation" rows="2" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Foto Tanaman (Opsional)</label>
+      <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-green-500 transition"><input type="file" id="editJournalImageInput" accept="image/*" class="hidden" onchange="previewEditJournalImage(event)">
+       <div id="editJournalImagePreview" class="hidden mb-3"><img id="editJournalImagePreviewImg" src="" alt="Preview" class="max-h-40 mx-auto rounded-lg">
+       </div><button type="button" onclick="document.getElementById('editJournalImageInput').click()" class="text-green-600 hover:text-green-700 font-medium text-sm"> <i class="fas fa-camera mr-2"></i>Pilih Foto </button> <button type="button" id="removeEditJournalImageBtn" onclick="removeEditJournalImage()" class="hidden ml-3 text-red-600 hover:text-red-700 font-medium text-sm"> <i class="fas fa-times mr-1"></i>Hapus </button>
+       <p class="text-xs text-gray-500 mt-2">JPG, PNG, atau GIF (Max 5MB)</p>
+      </div>
+     </div>
+    </div>
+    <div class="p-6 border-t border-gray-200 flex space-x-3"><button onclick="closeEditJournalModal()" class="flex-1 px-6 py-3 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50"> Batal </button> <button onclick="updateJournal()" class="flex-1 btn-primary text-white px-6 py-3 rounded-xl font-medium"> <span id="updateJournalBtnText">Update</span> </button>
+    </div>
+   </div>
+  </div><!-- Image Preview Modal -->
+  <div id="imageModal" class="modal fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center p-4" onclick="closeImageModal()">
+   <div class="relative max-w-4xl max-h-full" onclick="event.stopPropagation()"><button onclick="closeImageModal()" class="absolute -top-10 right-0 text-white text-2xl hover:text-gray-300"> <i class="fas fa-times"></i> </button> <img id="imageModalImg" src="" alt="Preview" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl">
+   </div>
+  </div><!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+   <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl">
+    <div class="p-6 text-center">
+     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-trash text-red-600 text-2xl"></i>
+     </div>
+     <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Hapus</h3>
+     <p id="deleteModalMessage" class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus item ini?</p>
+    </div>
+    <div class="p-6 border-t border-gray-200 flex space-x-3"><button onclick="closeDeleteModal()" class="flex-1 px-6 py-3 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50"> Batal </button> <button onclick="confirmDelete()" class="flex-1 bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-xl font-medium"> <span id="confirmDeleteBtnText">Hapus</span> </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: "Proses Berkebunku",
+      welcome_message: "Selamat datang di jurnal kebun Anda",
+      vegetables_label: "Sayuran",
+      fruits_label: "Buah-buahan",
+      medicinal_label: "Tanaman Obat",
+      primary_color: "#10b981",
+      secondary_color: "#ffffff",
+      text_color: "#1f2937",
+      accent_color: "#059669",
+      background_color: "#f9fafb"
+    };
+
+    let allData = [];
+    let currentPlantId = null;
+    let editingJournal = null;
+    let editingPlan = null;
+    let deleteCallback = null;
+    let currentMonth = new Date();
+    let currentJournalImage = null;
+    let currentEditJournalImage = null;
+
+    // Load data from localStorage
+    function loadData() {
+      const stored = localStorage.getItem('gardenData');
+      if (stored) {
+        try {
+          allData = JSON.parse(stored);
+        } catch (e) {
+          allData = [];
+        }
+      }
+      updateDashboard();
+      renderMyPlants();
+      if (currentPlantId) {
+        renderPlantDetail(currentPlantId);
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('gardenData', JSON.stringify(allData));
+    }
+
+    // Generate unique ID
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    async function initApp() {
+      loadData();
+
+      if (window.elementSdk) {
+        await window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            document.getElementById('sidebarTitle').textContent = config.app_title || defaultConfig.app_title;
+            document.getElementById('mobileTitle').textContent = config.app_title || defaultConfig.app_title;
+            document.getElementById('welcomeText').textContent = config.welcome_message || defaultConfig.welcome_message;
+            document.getElementById('vegetablesHeader').innerHTML = `<span class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">🥬</span>${config.vegetables_label || defaultConfig.vegetables_label}`;
+            document.getElementById('fruitsHeader').innerHTML = `<span class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">🍎</span>${config.fruits_label || defaultConfig.fruits_label}`;
+            document.getElementById('medicinalHeader').innerHTML = `<span class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">🌿</span>${config.medicinal_label || defaultConfig.medicinal_label}`;
+
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const accentColor = config.accent_color || defaultConfig.accent_color;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+
+            document.body.style.backgroundColor = backgroundColor;
+
+            const gradientBgs = document.querySelectorAll('.gradient-bg');
+            gradientBgs.forEach(el => {
+              el.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`;
+            });
+
+            const btnPrimaries = document.querySelectorAll('.btn-primary');
+            btnPrimaries.forEach(btn => {
+              btn.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`;
+            });
+
+            const cards = document.querySelectorAll('.bg-white');
+            cards.forEach(card => {
+              card.style.backgroundColor = secondaryColor;
+              card.style.color = textColor;
+            });
+
+            const textElements = document.querySelectorAll('.text-gray-800');
+            textElements.forEach(el => {
+              el.style.color = textColor;
+            });
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.config.primary_color = value;
+                    window.elementSdk.setConfig({ primary_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.secondary_color || defaultConfig.secondary_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.config.secondary_color = value;
+                    window.elementSdk.setConfig({ secondary_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.config.text_color = value;
+                    window.elementSdk.setConfig({ text_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.config.accent_color = value;
+                    window.elementSdk.setConfig({ accent_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.config.background_color = value;
+                    window.elementSdk.setConfig({ background_color: value });
+                  }
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["app_title", config.app_title || defaultConfig.app_title],
+            ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+            ["vegetables_label", config.vegetables_label || defaultConfig.vegetables_label],
+            ["fruits_label", config.fruits_label || defaultConfig.fruits_label],
+            ["medicinal_label", config.medicinal_label || defaultConfig.medicinal_label]
+          ])
+        });
+      }
+
+      updateTime();
+      setInterval(updateTime, 1000);
+      updateGreeting();
+      updateWeather();
+      renderCalendar();
+    }
+
+    function updateTime() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('id-ID');
+      const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('currentTime').textContent = timeStr;
+      document.getElementById('currentDate').textContent = dateStr;
+    }
+
+    function updateGreeting() {
+      const hour = new Date().getHours();
+      let greeting = "Selamat Pagi! 🌅";
+      if (hour >= 12 && hour < 17) {
+        greeting = "Selamat Siang! ☀️";
+      } else if (hour >= 17) {
+        greeting = "Selamat Malam! 🌙";
+      }
+      document.getElementById('greeting').textContent = greeting;
+    }
+
+    function updateWeather() {
+      const conditions = ["Cerah", "Berawan", "Hujan Ringan"];
+      const condition = conditions[Math.floor(Math.random() * conditions.length)];
+      const temp = Math.floor(Math.random() * 5) + 26;
+      document.getElementById('weather').textContent = `${condition}, ${temp}°C`;
+    }
+
+    function updateDashboard() {
+      const plants = allData.filter(item => item.type === 'plant');
+      const journals = allData.filter(item => item.type === 'journal');
+      const healthyPlants = journals.filter(item => item.health === 'excellent' || item.health === 'good').length;
+
+      document.getElementById('totalPlants').textContent = plants.length;
+      document.getElementById('totalJournals').textContent = journals.length;
+      document.getElementById('healthyPlants').textContent = healthyPlants;
+      document.getElementById('activePlants').textContent = plants.length;
+
+      const previewContainer = document.getElementById('plantPreview');
+      if (plants.length === 0) {
+        previewContainer.innerHTML = `
+          <div class="text-center py-8 text-gray-400 col-span-full">
+            <i class="fas fa-seedling text-4xl mb-2"></i>
+            <p>Belum ada tanaman. Tambahkan tanaman pertama Anda!</p>
+          </div>
+        `;
+      } else {
+        const previewPlants = plants.slice(0, 3);
+        previewContainer.innerHTML = previewPlants.map(plant => `
+          <div class="bg-gray-50 rounded-xl p-4 card-hover cursor-pointer" onclick="viewPlantDetail('${plant.id}')">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-2xl shadow-sm">
+                ${plant.imageUrl || '🌱'}
+              </div>
+              <div class="flex-1">
+                <h4 class="font-semibold text-gray-800">${plant.plantName}</h4>
+                <p class="text-xs text-gray-500">${plant.location}</p>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderMyPlants() {
+      const plants = allData.filter(item => item.type === 'plant');
+      const container = document.getElementById('myPlantsList');
+
+      if (plants.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-gray-400 col-span-full">
+            <i class="fas fa-seedling text-5xl mb-3"></i>
+            <p class="text-lg">Belum ada tanaman</p>
+            <p class="text-sm mt-2">Klik tombol "Tambah Tanaman" untuk memulai</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = plants.map(plant => {
+        const categoryColors = {
+          vegetables: 'bg-green-100 text-green-700',
+          fruits: 'bg-orange-100 text-orange-700',
+          medicinal: 'bg-purple-100 text-purple-700'
+        };
+        const categoryNames = {
+          vegetables: 'Sayuran',
+          fruits: 'Buah',
+          medicinal: 'Obat'
+        };
+        const journals = allData.filter(j => j.type === 'journal' && j.parentPlantId === plant.id);
+        const latestJournal = journals.sort((a, b) => new Date(b.journalDate) - new Date(a.journalDate))[0];
+
+        return `
+          <div class="bg-white rounded-xl p-6 shadow-sm card-hover cursor-pointer" onclick="viewPlantDetail('${plant.id}')">
+            <div class="flex items-start justify-between mb-4">
+              <div class="w-16 h-16 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center text-3xl shadow-sm">
+                ${plant.imageUrl || '🌱'}
+              </div>
+              <span class="category-badge ${categoryColors[plant.plantCategory]}">${categoryNames[plant.plantCategory]}</span>
+            </div>
+            <h3 class="font-bold text-gray-800 text-lg mb-1">${plant.plantName}</h3>
+            <p class="text-sm text-gray-500 mb-3">📍 ${plant.location}</p>
+            <div class="flex items-center justify-between text-xs text-gray-500 mb-3">
+              <span>🗓️ ${new Date(plant.plantedDate).toLocaleDateString('id-ID')}</span>
+              <span>📝 ${journals.length} jurnal</span>
+            </div>
+            ${latestJournal ? `
+              <div class="border-t border-gray-100 pt-3 mt-3">
+                <p class="text-xs text-gray-500 mb-1">Update terakhir:</p>
+                <p class="text-sm text-gray-700">${latestJournal.journalNote.substring(0, 60)}${latestJournal.journalNote.length > 60 ? '...' : ''}</p>
+              </div>
+            ` : ''}
+            <button onclick="event.stopPropagation(); showDeletePlantConfirm('${plant.id}', '${plant.plantName}')" class="mt-4 w-full px-4 py-2 text-red-600 border border-red-200 rounded-lg hover:bg-red-50 text-sm font-medium">
+              <i class="fas fa-trash mr-2"></i>Hapus Tanaman
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function viewPlantDetail(plantId) {
+      currentPlantId = plantId;
+      showPage('plantDetail');
+      renderPlantDetail(plantId);
+    }
+
+    function renderPlantDetail(plantId) {
+      const plant = allData.find(item => item.id === plantId);
+      if (!plant) return;
+
+      const journals = allData.filter(j => j.type === 'journal' && j.parentPlantId === plantId)
+        .sort((a, b) => new Date(b.journalDate) - new Date(a.journalDate));
+      
+      const tasks = allData.filter(t => t.type === 'task' && t.taskPlantId === plantId);
+
+      const healthIcons = {
+        excellent: '💚',
+        good: '💛',
+        fair: '🧡',
+        poor: '❤️'
+      };
+
+      const healthLabels = {
+        excellent: 'Sangat Baik',
+        good: 'Baik',
+        fair: 'Cukup',
+        poor: 'Buruk'
+      };
+
+      const container = document.getElementById('plantDetailContent');
+      container.innerHTML = `
+        <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+          <div class="flex flex-col md:flex-row md:items-start md:space-x-6">
+            <div class="w-24 h-24 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl flex items-center justify-center text-5xl shadow-lg mb-4 md:mb-0 mx-auto md:mx-0">
+              ${plant.imageUrl || '🌱'}
+            </div>
+            <div class="flex-1 text-center md:text-left">
+              <h2 class="text-2xl font-bold text-gray-800 mb-2">${plant.plantName}</h2>
+              <div class="flex flex-wrap gap-2 justify-center md:justify-start mb-3">
+                <span class="category-badge bg-green-100 text-green-700">${plant.plantCategory}</span>
+                <span class="text-sm text-gray-500">📍 ${plant.location}</span>
+                <span class="text-sm text-gray-500">🗓️ Ditanam ${new Date(plant.plantedDate).toLocaleDateString('id-ID')}</span>
+              </div>
+              ${journals.length > 0 ? `
+                <div class="grid grid-cols-3 gap-3 mt-4">
+                  <div class="bg-gray-50 rounded-lg p-3">
+                    <p class="text-xs text-gray-500 mb-1">Tinggi Terakhir</p>
+                    <p class="text-lg font-bold text-gray-800">${journals[0].height || 0} cm</p>
+                  </div>
+                  <div class="bg-gray-50 rounded-lg p-3">
+                    <p class="text-xs text-gray-500 mb-1">Jumlah Daun</p>
+                    <p class="text-lg font-bold text-gray-800">${journals[0].leafCount || 0}</p>
+                  </div>
+                  <div class="bg-gray-50 rounded-lg p-3">
+                    <p class="text-xs text-gray-500 mb-1">Kesehatan</p>
+                    <p class="text-lg">${healthIcons[journals[0].health]} ${healthLabels[journals[0].health]}</p>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Tugas Perawatan Harian</h3>
+          </div>
+
+          <div id="plantTasks-${plantId}"></div>
+        </div>
+
+        <!-- Journal Section -->
+        <div class="bg-white rounded-xl p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Jurnal Pertumbuhan</h3>
+            <button onclick="showAddJournalModal('${plantId}')" class="btn-primary text-white px-4 py-2 rounded-xl text-sm font-medium">
+              <i class="fas fa-plus mr-2"></i>Tambah Catatan
+            </button>
+          </div>
+
+          ${journals.length === 0 ? `
+            <div class="text-center py-8 text-gray-400">
+              <i class="fas fa-book-open text-4xl mb-2"></i>
+              <p>Belum ada catatan jurnal</p>
+              <p class="text-sm mt-1">Mulai catat perkembangan tanaman Anda</p>
+            </div>
+          ` : `
+            <div class="journal-timeline relative space-y-6">
+              ${journals.map(journal => `
+                <div class="journal-entry">
+                  <div class="bg-gray-50 rounded-xl p-4">
+                    <div class="flex items-start justify-between mb-2">
+                      <div>
+                        <p class="font-semibold text-gray-800">${new Date(journal.journalDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                        <div class="flex items-center space-x-2 mt-1">
+                          <span class="text-xs text-gray-500">📏 ${journal.height}cm</span>
+                          <span class="text-xs text-gray-500">🍃 ${journal.leafCount} daun</span>
+                          <span class="text-xs">${healthIcons[journal.health]} ${healthLabels[journal.health]}</span>
+                        </div>
+                      </div>
+                      <div class="flex space-x-2">
+                        <button onclick="showEditJournalModal('${journal.id}')" class="text-blue-600 hover:text-blue-700 text-sm">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="showDeleteJournalConfirm('${journal.id}')" class="text-red-600 hover:text-red-700 text-sm">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                    ${journal.journalImage ? `
+                      <div class="mb-3 mt-3">
+                        <img src="${journal.journalImage}" alt="Foto tanaman" class="w-full max-h-64 object-cover rounded-lg shadow-sm cursor-pointer" onclick="showImageModal('${journal.journalImage}')">
+                      </div>
+                    ` : ''}
+                    <p class="text-sm text-gray-700 mb-2">${journal.journalNote}</p>
+                    ${journal.observation ? `
+                      <div class="border-t border-gray-200 pt-2 mt-2">
+                        <p class="text-xs text-gray-500 mb-1">Observasi:</p>
+                        <p class="text-sm text-gray-700">${journal.observation}</p>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+      
+      // Render tasks untuk hari ini
+      setTimeout(() => {
+        renderPlantTasks(plantId);
+      }, 50);
+    }
+
+    function getDefaultTasks() {
+      return [
+        {
+          taskTitle: 'Penyiraman Pagi',
+          taskType: 'watering',
+          taskFrequency: 'daily',
+          taskNotes: 'Siram tanaman di pagi hari (06:00-09:00)',
+          timeStart: 6,
+          timeEnd: 9
+        },
+        {
+          taskTitle: 'Penyiraman Sore',
+          taskType: 'watering',
+          taskFrequency: 'daily',
+          taskNotes: 'Siram tanaman di sore hari (16:00-18:00)',
+          timeStart: 16,
+          timeEnd: 18
+        },
+        {
+          taskTitle: 'Pengecekan Dasar',
+          taskType: 'inspection',
+          taskFrequency: 'daily',
+          taskNotes: 'Cek kondisi umum, kelembaban tanah, dan kesehatan daun',
+          timeStart: 0,
+          timeEnd: 23
+        },
+        {
+          taskTitle: 'Cek Hama & Penyakit',
+          taskType: 'pestControl',
+          taskFrequency: 'every3days',
+          taskNotes: 'Periksa detail daun, batang, dan tanah dari hama atau penyakit',
+          timeStart: 0,
+          timeEnd: 23
+        },
+        {
+          taskTitle: 'Pemupukan Rutin',
+          taskType: 'fertilizing',
+          taskFrequency: 'weekly',
+          taskNotes: 'Beri pupuk organik atau kompos sesuai kebutuhan',
+          timeStart: 0,
+          timeEnd: 23
+        },
+        {
+          taskTitle: 'Pembersihan Area',
+          taskType: 'cleaning',
+          taskFrequency: 'weekly',
+          taskNotes: 'Bersihkan gulma, daun gugur, dan area sekitar tanaman',
+          timeStart: 0,
+          timeEnd: 23
+        },
+        {
+          taskTitle: 'Pemangkasan & Perawatan',
+          taskType: 'pruning',
+          taskFrequency: 'biweekly',
+          taskNotes: 'Pangkas daun layu, cabang kering, atau tunas yang tidak perlu',
+          timeStart: 0,
+          timeEnd: 23
+        }
+      ];
+    }
+
+    function isTaskAvailableNow(timeStart, timeEnd) {
+      const now = new Date();
+      const currentHour = now.getHours();
+      return currentHour >= timeStart && currentHour <= timeEnd;
+    }
+
+    function renderPlantTasks(plantId) {
+      const container = document.getElementById(`plantTasks-${plantId}`);
+      if (!container) return;
+
+      const plant = allData.find(p => p.id === plantId);
+      if (!plant) return;
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const plantedDate = new Date(plant.plantedDate);
+      const today = new Date(todayStr);
+      
+      // Hitung selisih hari sejak tanam (mulai dari hari ke-1, bukan ke-0)
+      const daysSincePlanted = Math.floor((today - plantedDate) / (1000 * 60 * 60 * 24)) + 1;
+
+      const lastResetDate = localStorage.getItem(`lastReset_${plantId}`);
+
+      // Reset tasks jika hari berganti
+      if (lastResetDate !== todayStr) {
+        // Hapus semua completed tasks untuk plant ini
+        allData = allData.filter(t => !(t.type === 'task' && t.taskPlantId === plantId));
+        saveData();
+        localStorage.setItem(`lastReset_${plantId}`, todayStr);
+      }
+
+      const taskIcons = {
+        watering: '💧',
+        fertilizing: '🌿',
+        pruning: '���️',
+        pestControl: '🐛',
+        inspection: '🔍',
+        cleaning: '🧹',
+        other: '📋'
+      };
+
+      const defaultTasks = getDefaultTasks();
+      
+      // Get completed tasks for today
+      const completedTasks = allData.filter(t => 
+        t.type === 'task' && 
+        t.taskPlantId === plantId && 
+        t.completedDate === todayStr
+      );
+
+      // Filter tasks yang harus muncul hari ini berdasarkan frekuensi
+      const todayTasks = defaultTasks.filter(defaultTask => {
+        if (defaultTask.taskFrequency === 'daily') return true;
+        if (defaultTask.taskFrequency === 'every2days') return daysSincePlanted % 2 === 0;
+        if (defaultTask.taskFrequency === 'every3days') return daysSincePlanted % 3 === 0;
+        if (defaultTask.taskFrequency === 'weekly') return daysSincePlanted % 7 === 0;
+        if (defaultTask.taskFrequency === 'biweekly') return daysSincePlanted % 14 === 0;
+        if (defaultTask.taskFrequency === 'monthly') return daysSincePlanted % 30 === 0;
+        return false;
+      });
+
+      const displayTasks = todayTasks.map(defaultTask => {
+        const completed = completedTasks.find(t => 
+          t.taskTitle === defaultTask.taskTitle && 
+          t.taskType === defaultTask.taskType
+        );
+        const canCheckNow = isTaskAvailableNow(defaultTask.timeStart, defaultTask.timeEnd);
+        return {
+          ...defaultTask,
+          completed: !!completed,
+          id: completed?.id || null,
+          canCheckNow: canCheckNow || !!completed
+        };
+      });
+
+      const todayDisplay = today.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const now = new Date();
+      const currentTime = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      if (displayTasks.length === 0) {
+        container.innerHTML = `
+          <div class="mb-4 text-sm text-gray-600">
+            📅 ${todayDisplay} <span class="text-gray-400">(Hari ke-${daysSincePlanted} sejak tanam)</span> • 🕐 ${currentTime}
+          </div>
+          <div class="text-center py-8 text-gray-400 bg-gray-50 rounded-xl">
+            <i class="fas fa-check-circle text-4xl mb-2"></i>
+            <p>Tidak ada tugas perawatan untuk hari ini</p>
+            <p class="text-sm mt-1">Tanaman Anda sedang dalam fase istirahat 🌱</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <div class="text-sm text-gray-600">
+            📅 ${todayDisplay} <span class="text-gray-400">(Hari ke-${daysSincePlanted} sejak tanam)</span> • 🕐 ${currentTime}
+          </div>
+          <div class="text-sm font-medium text-green-600">
+            ${displayTasks.filter(t => t.completed).length} / ${displayTasks.length} Selesai
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b-2 border-gray-200">
+                <th class="text-left py-3 px-4 font-semibold text-gray-700 text-sm">Selesai</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700 text-sm">Jenis</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700 text-sm">Nama Tugas</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700 text-sm">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${displayTasks.map(task => {
+                const isDisabled = !task.canCheckNow;
+                const disabledClass = isDisabled ? 'opacity-50' : '';
+                const disabledAttr = isDisabled ? 'disabled' : '';
+                const cursorClass = isDisabled ? 'cursor-not-allowed' : 'cursor-pointer';
+                
+                return `
+                  <tr class="border-b border-gray-100 hover:bg-gray-50 ${task.completed ? 'bg-green-50' : ''} ${disabledClass}">
+                    <td class="py-3 px-4">
+                      <input 
+                        type="checkbox" 
+                        ${task.completed ? 'checked' : ''} 
+                        ${disabledAttr}
+                        onchange="toggleTaskComplete('${plantId}', '${task.taskTitle}', '${task.taskType}', '${task.taskFrequency}', '${task.taskNotes}', ${task.completed}, '${task.id}')"
+                        class="w-5 h-5 text-green-600 rounded border-gray-300 focus:ring-green-500 ${cursorClass}"
+                        title="${isDisabled && !task.completed ? 'Tugas ini hanya bisa diceklis pada jam ' + task.timeStart + ':00-' + task.timeEnd + ':00' : ''}"
+                      >
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="text-2xl">${taskIcons[task.taskType]}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="font-medium text-gray-800 ${task.completed ? 'line-through' : ''}">${task.taskTitle}</span>
+                      ${isDisabled && !task.completed ? '<span class="ml-2 text-xs text-orange-600">⏰ Belum waktunya</span>' : ''}
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="text-sm text-gray-600">${task.taskNotes || '-'}</span>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+
+
+    function showPage(pageName) {
+      document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-green-50', 'text-green-600');
+        btn.classList.add('text-gray-700');
+      });
+
+      if (pageName === 'dashboard') {
+        document.getElementById('dashboardPage').classList.remove('hidden');
+      } else if (pageName === 'myPlants') {
+        document.getElementById('myPlantsPage').classList.remove('hidden');
+      } else if (pageName === 'plantDetail') {
+        document.getElementById('plantDetailPage').classList.remove('hidden');
+      } else if (pageName === 'library') {
+        document.getElementById('libraryPage').classList.remove('hidden');
+      } else if (pageName === 'planner') {
+        document.getElementById('plannerPage').classList.remove('hidden');
+      } else if (pageName === 'diagnosis') {
+        document.getElementById('diagnosisPage').classList.remove('hidden');
+      } else if (pageName === 'learning') {
+        document.getElementById('learningPage').classList.remove('hidden');
+      }
+
+      if (window.innerWidth < 768) {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        sidebar.classList.remove('sidebar-open');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function getFrequencyLabel(freq) {
+      const labels = {
+        daily: 'Setiap Hari',
+        every2days: 'Setiap 2 Hari',
+        every3days: 'Setiap 3 Hari',
+        weekly: 'Setiap Minggu',
+        biweekly: 'Setiap 2 Minggu',
+        monthly: 'Setiap Bulan'
+      };
+      return labels[freq] || freq;
+    }
+
+
+
+    async function toggleTaskComplete(plantId, taskTitle, taskType, taskFrequency, taskNotes, currentlyCompleted, taskId) {
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      if (currentlyCompleted && taskId && taskId !== 'null') {
+        // Remove completed task
+        allData = allData.filter(item => item.id !== taskId);
+      } else {
+        // Add completed task
+        const newTask = {
+          id: generateId(),
+          type: 'task',
+          taskTitle: taskTitle,
+          taskType: taskType,
+          taskFrequency: taskFrequency,
+          taskPlantId: plantId,
+          taskNotes: taskNotes,
+          completedDate: todayStr
+        };
+        allData.push(newTask);
+      }
+
+      saveData();
+      renderPlantTasks(plantId);
+    }
+
+
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      
+      if (window.innerWidth < 768) {
+        sidebar.classList.toggle('sidebar-open');
+        overlay.classList.toggle('hidden');
+      }
+    }
+
+    function showAddPlantModal() {
+      document.getElementById('addPlantModal').classList.remove('hidden');
+      document.getElementById('plantName').value = '';
+      document.getElementById('plantCategory').value = 'vegetables';
+      document.getElementById('plantedDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('plantLocation').value = '';
+      document.getElementById('plantIcon').value = '🌱';
+    }
+
+    function closeAddPlantModal() {
+      document.getElementById('addPlantModal').classList.add('hidden');
+    }
+
+    async function savePlant() {
+      const name = document.getElementById('plantName').value.trim();
+      const category = document.getElementById('plantCategory').value;
+      const date = document.getElementById('plantedDate').value;
+      const location = document.getElementById('plantLocation').value.trim();
+      const icon = document.getElementById('plantIcon').value.trim();
+
+      if (!name || !date || !location) {
+        showCustomAlert("Mohon lengkapi semua field yang diperlukan");
+        return;
+      }
+
+      const btn = document.getElementById('savePlantBtnText');
+      const btnParent = btn.parentElement;
+      btn.textContent = 'Menyimpan...';
+      btnParent.disabled = true;
+
+      const newPlant = {
+        id: generateId(),
+        type: 'plant',
+        plantName: name,
+        plantCategory: category,
+        plantedDate: date,
+        location: location,
+        imageUrl: icon || '🌱'
+      };
+
+      allData.push(newPlant);
+      saveData();
+      loadData();
+      closeAddPlantModal();
+      showCustomAlert("Tanaman berhasil ditambahkan! 🌱");
+
+      btn.textContent = 'Simpan';
+      btnParent.disabled = false;
+    }
+
+    function previewJournalImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        showCustomAlert("Ukuran file terlalu besar. Maksimal 5MB");
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        currentJournalImage = e.target.result;
+        document.getElementById('journalImagePreviewImg').src = currentJournalImage;
+        document.getElementById('journalImagePreview').classList.remove('hidden');
+        document.getElementById('removeJournalImageBtn').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeJournalImage() {
+      currentJournalImage = null;
+      document.getElementById('journalImageInput').value = '';
+      document.getElementById('journalImagePreview').classList.add('hidden');
+      document.getElementById('removeJournalImageBtn').classList.add('hidden');
+    }
+
+    function previewEditJournalImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        showCustomAlert("Ukuran file terlalu besar. Maksimal 5MB");
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        currentEditJournalImage = e.target.result;
+        document.getElementById('editJournalImagePreviewImg').src = currentEditJournalImage;
+        document.getElementById('editJournalImagePreview').classList.remove('hidden');
+        document.getElementById('removeEditJournalImageBtn').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeEditJournalImage() {
+      currentEditJournalImage = null;
+      document.getElementById('editJournalImageInput').value = '';
+      document.getElementById('editJournalImagePreview').classList.add('hidden');
+      document.getElementById('removeEditJournalImageBtn').classList.add('hidden');
+    }
+
+    function showImageModal(imageUrl) {
+      document.getElementById('imageModalImg').src = imageUrl;
+      document.getElementById('imageModal').classList.remove('hidden');
+    }
+
+    function closeImageModal() {
+      document.getElementById('imageModal').classList.add('hidden');
+    }
+
+    function showAddJournalModal(plantId) {
+      currentPlantId = plantId;
+      currentJournalImage = null;
+      document.getElementById('addJournalModal').classList.remove('hidden');
+      document.getElementById('journalDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('journalNote').value = '';
+      document.getElementById('journalHeight').value = '';
+      document.getElementById('journalLeafCount').value = '';
+      document.getElementById('journalHealth').value = 'good';
+      document.getElementById('journalObservation').value = '';
+      document.getElementById('journalImageInput').value = '';
+      document.getElementById('journalImagePreview').classList.add('hidden');
+      document.getElementById('removeJournalImageBtn').classList.add('hidden');
+    }
+
+    function closeAddJournalModal() {
+      document.getElementById('addJournalModal').classList.add('hidden');
+    }
+
+    async function saveJournal() {
+      const date = document.getElementById('journalDate').value;
+      const note = document.getElementById('journalNote').value.trim();
+      const height = parseFloat(document.getElementById('journalHeight').value) || 0;
+      const leafCount = parseInt(document.getElementById('journalLeafCount').value) || 0;
+      const health = document.getElementById('journalHealth').value;
+      const observation = document.getElementById('journalObservation').value.trim();
+
+      if (!date || !note) {
+        showCustomAlert("Mohon isi tanggal dan catatan");
+        return;
+      }
+
+      const btn = document.getElementById('saveJournalBtnText');
+      btn.textContent = 'Menyimpan...';
+
+      const newJournal = {
+        id: generateId(),
+        type: 'journal',
+        parentPlantId: currentPlantId,
+        journalDate: date,
+        journalNote: note,
+        height: height,
+        leafCount: leafCount,
+        health: health,
+        observation: observation,
+        journalImage: currentJournalImage || ''
+      };
+
+      allData.push(newJournal);
+      saveData();
+      loadData();
+      closeAddJournalModal();
+      showCustomAlert("Jurnal berhasil ditambahkan! 📝");
+
+      btn.textContent = 'Simpan';
+    }
+
+    function showEditJournalModal(journalId) {
+      const journal = allData.find(item => item.id === journalId);
+      if (!journal) return;
+
+      editingJournal = journal;
+      currentEditJournalImage = journal.journalImage || null;
+      
+      document.getElementById('editJournalModal').classList.remove('hidden');
+      document.getElementById('editJournalDate').value = journal.journalDate;
+      document.getElementById('editJournalNote').value = journal.journalNote;
+      document.getElementById('editJournalHeight').value = journal.height;
+      document.getElementById('editJournalLeafCount').value = journal.leafCount;
+      document.getElementById('editJournalHealth').value = journal.health;
+      document.getElementById('editJournalObservation').value = journal.observation || '';
+      
+      document.getElementById('editJournalImageInput').value = '';
+      if (journal.journalImage) {
+        document.getElementById('editJournalImagePreviewImg').src = journal.journalImage;
+        document.getElementById('editJournalImagePreview').classList.remove('hidden');
+        document.getElementById('removeEditJournalImageBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('editJournalImagePreview').classList.add('hidden');
+        document.getElementById('removeEditJournalImageBtn').classList.add('hidden');
+      }
+    }
+
+    function closeEditJournalModal() {
+      document.getElementById('editJournalModal').classList.add('hidden');
+      editingJournal = null;
+    }
+
+    async function updateJournal() {
+      if (!editingJournal) return;
+
+      const date = document.getElementById('editJournalDate').value;
+      const note = document.getElementById('editJournalNote').value.trim();
+      const height = parseFloat(document.getElementById('editJournalHeight').value) || 0;
+      const leafCount = parseInt(document.getElementById('editJournalLeafCount').value) || 0;
+      const health = document.getElementById('editJournalHealth').value;
+      const observation = document.getElementById('editJournalObservation').value.trim();
+
+      if (!date || !note) {
+        showCustomAlert("Mohon isi tanggal dan catatan");
+        return;
+      }
+
+      const btn = document.getElementById('updateJournalBtnText');
+      btn.textContent = 'Mengupdate...';
+
+      const index = allData.findIndex(item => item.id === editingJournal.id);
+      if (index !== -1) {
+        allData[index] = {
+          ...editingJournal,
+          journalDate: date,
+          journalNote: note,
+          height: height,
+          leafCount: leafCount,
+          health: health,
+          observation: observation,
+          journalImage: currentEditJournalImage || ''
+        };
+        saveData();
+        loadData();
+        closeEditJournalModal();
+        showCustomAlert("Jurnal berhasil diupdate! ✅");
+      }
+
+      btn.textContent = 'Update';
+    }
+
+    function showDeletePlantConfirm(plantId, plantName) {
+      const message = `Apakah Anda yakin ingin menghapus tanaman "${plantName}" dan semua jurnalnya?`;
+      document.getElementById('deleteModalMessage').textContent = message;
+      document.getElementById('deleteModal').classList.remove('hidden');
+      deleteCallback = async () => {
+        const btn = document.getElementById('confirmDeleteBtnText');
+        btn.textContent = 'Menghapus...';
+
+        // Remove plant and all related journals
+        allData = allData.filter(item => {
+          if (item.id === plantId) return false;
+          if (item.type === 'journal' && item.parentPlantId === plantId) return false;
+          if (item.type === 'task' && item.taskPlantId === plantId) return false;
+          return true;
+        });
+
+        saveData();
+        loadData();
+        closeDeleteModal();
+        showPage('myPlants');
+        showCustomAlert("Tanaman berhasil dihapus! 🗑️");
+
+        btn.textContent = 'Hapus';
+      };
+    }
+
+    function showDeleteJournalConfirm(journalId) {
+      document.getElementById('deleteModalMessage').textContent = "Apakah Anda yakin ingin menghapus catatan jurnal ini?";
+      document.getElementById('deleteModal').classList.remove('hidden');
+      deleteCallback = async () => {
+        const btn = document.getElementById('confirmDeleteBtnText');
+        btn.textContent = 'Menghapus...';
+
+        allData = allData.filter(item => item.id !== journalId);
+        saveData();
+        loadData();
+        closeDeleteModal();
+        showCustomAlert("Jurnal berhasil dihapus! 🗑️");
+
+        btn.textContent = 'Hapus';
+      };
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.add('hidden');
+      deleteCallback = null;
+    }
+
+    async function confirmDelete() {
+      if (deleteCallback) {
+        await deleteCallback();
+      }
+    }
+
+    function filterLibrary() {
+      const searchTerm = document.getElementById('librarySearch').value.toLowerCase();
+      const categoryFilter = document.getElementById('categoryFilter').value;
+      
+      // Filter by category sections
+      const vegetablesSection = document.getElementById('vegetablesGrid').parentElement;
+      const fruitsSection = document.getElementById('fruitsGrid').parentElement;
+      const medicinalSection = document.getElementById('medicinalGrid').parentElement;
+      
+      // Show/hide sections based on category filter
+      if (categoryFilter === 'all') {
+        vegetablesSection.style.display = 'block';
+        fruitsSection.style.display = 'block';
+        medicinalSection.style.display = 'block';
+      } else if (categoryFilter === 'vegetables') {
+        vegetablesSection.style.display = 'block';
+        fruitsSection.style.display = 'none';
+        medicinalSection.style.display = 'none';
+      } else if (categoryFilter === 'fruits') {
+        vegetablesSection.style.display = 'none';
+        fruitsSection.style.display = 'block';
+        medicinalSection.style.display = 'none';
+      } else if (categoryFilter === 'medicinal') {
+        vegetablesSection.style.display = 'none';
+        fruitsSection.style.display = 'none';
+        medicinalSection.style.display = 'block';
+      }
+      
+      // Filter by search term within visible sections
+      const allCards = document.querySelectorAll('#vegetablesGrid > div, #fruitsGrid > div, #medicinalGrid > div');
+      
+      allCards.forEach(card => {
+        const title = card.querySelector('h4')?.textContent.toLowerCase() || '';
+        const description = card.querySelector('p')?.textContent.toLowerCase() || '';
+        if (searchTerm === '' || title.includes(searchTerm) || description.includes(searchTerm)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function renderCalendar() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+      
+      document.getElementById('calendarMonth').textContent = currentMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      
+      // Get all plans for this month
+      const plans = allData.filter(item => item.type === 'plan');
+      
+      for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'h-16 md:h-20';
+        grid.appendChild(emptyCell);
+      }
+      
+      const today = new Date();
+      const activityIcons = {
+        buySeeds: '🛒',
+        planting: '🌱',
+        harvest: '🌾',
+        soilPrep: '🏗️',
+        irrigation: '💧',
+        maintenance: '🔧',
+        workshop: '📚',
+        other: '📋'
+      };
+      
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cellDate = new Date(year, month, day);
+        const dateStr = cellDate.toISOString().split('T')[0];
+        const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+        
+        // Find plans for this day
+        const dayPlans = plans.filter(p => p.planDate === dateStr);
+        
+        const cell = document.createElement('div');
+        cell.className = `h-16 md:h-20 border border-gray-200 rounded-lg p-1 hover:bg-gray-50 cursor-pointer overflow-hidden ${isToday ? 'bg-green-50 border-green-500' : ''}`;
+        
+        let cellContent = `<div class="text-sm font-semibold ${isToday ? 'text-green-600' : 'text-gray-700'} mb-1">${day}</div>`;
+        
+        if (dayPlans.length > 0) {
+          cellContent += '<div class="text-xs space-y-1">';
+          dayPlans.slice(0, 2).forEach(plan => {
+            const completed = plan.completed ? 'line-through opacity-60' : '';
+            cellContent += `<div class="${completed}">${activityIcons[plan.planActivity]}</div>`;
+          });
+          if (dayPlans.length > 2) {
+            cellContent += `<div class="text-xs text-gray-500">+${dayPlans.length - 2}</div>`;
+          }
+          cellContent += '</div>';
+        }
+        
+        cell.innerHTML = cellContent;
+        cell.onclick = () => showDayPlans(dateStr);
+        grid.appendChild(cell);
+      }
+      
+      renderUpcomingActivities();
+      renderAllPlannedActivities();
+    }
+    
+    function showDayPlans(dateStr) {
+      const plans = allData.filter(item => item.type === 'plan' && item.planDate === dateStr);
+      
+      if (plans.length === 0) {
+        showCustomAlert('Tidak ada aktivitas pada tanggal ini');
+        return;
+      }
+      
+      const activityLabels = {
+        buySeeds: '🛒 Pembelian Bibit',
+        planting: '🌱 Penanaman',
+        harvest: '🌾 Masa Panen',
+        soilPrep: '🏗️ Persiapan Tanah',
+        irrigation: '💧 Sistem Irigasi',
+        maintenance: '🔧 Perawatan Berkala',
+        workshop: '📚 Workshop/Pelatihan',
+        other: '📋 Lainnya'
+      };
+      
+      const date = new Date(dateStr);
+      const dateDisplay = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      
+      let message = `<div class="text-lg font-bold mb-3">${dateDisplay}</div>`;
+      message += '<div class="space-y-2">';
+      plans.forEach(plan => {
+        const completedBadge = plan.completed ? '<span class="ml-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded">✓ Selesai</span>' : '';
+        message += `
+          <div class="border-b pb-2">
+            <div class="font-medium">${activityLabels[plan.planActivity]}</div>
+            ${plan.planTime ? `<div class="text-xs text-gray-500">🕐 ${plan.planTime}</div>` : ''}
+            ${plan.planNotes ? `<div class="text-xs text-gray-600 mt-1">${plan.planNotes}</div>` : ''}
+            ${completedBadge}
+          </div>
+        `;
+      });
+      message += '</div>';
+      
+      showCustomAlert(message);
+    }
+    
+    function renderUpcomingActivities() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      const plans = allData
+        .filter(item => item.type === 'plan' && !item.completed && new Date(item.planDate) >= today)
+        .sort((a, b) => new Date(a.planDate) - new Date(b.planDate))
+        .slice(0, 5);
+      
+      const container = document.getElementById('upcomingActivities');
+      
+      if (plans.length === 0) {
+        container.innerHTML = '<p class="text-gray-400 text-center py-4">Belum ada aktivitas terjadwal</p>';
+        return;
+      }
+      
+      const activityIcons = {
+        buySeeds: '🛒',
+        planting: '🌱',
+        harvest: '🌾',
+        soilPrep: '🏗️',
+        irrigation: '💧',
+        maintenance: '🔧',
+        workshop: '📚',
+        other: '📋'
+      };
+      
+      const activityLabels = {
+        watering: 'Penyiraman',
+        fertilizing: 'Pemupukan',
+        pruning: 'Pemangkasan',
+        pestControl: 'Kontrol Hama',
+        inspection: 'Inspeksi',
+        cleaning: 'Pembersihan',
+        other: 'Lainnya'
+      };
+      
+      container.innerHTML = plans.map(plan => {
+        const date = new Date(plan.planDate);
+        const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        
+        return `
+          <div class="flex items-start justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+            <div class="flex items-start space-x-3">
+              <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-xl shadow-sm">
+                ${activityIcons[plan.planActivity]}
+              </div>
+              <div>
+                <h4 class="font-semibold text-gray-800">${activityLabels[plan.planActivity]}</h4>
+                ${plan.planNotes ? `<p class="text-sm text-gray-600">${plan.planNotes}</p>` : ''}
+                <p class="text-xs text-gray-500">📅 ${dateStr}${plan.planTime ? ` • 🕐 ${plan.planTime}` : ''}</p>
+              </div>
+            </div>
+            <button onclick="showEditPlanModal('${plan.id}')" class="text-blue-600 hover:text-blue-700">
+              <i class="fas fa-edit"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function renderAllPlannedActivities() {
+      const plans = allData
+        .filter(item => item.type === 'plan')
+        .sort((a, b) => new Date(b.planDate) - new Date(a.planDate));
+      
+      const container = document.getElementById('allPlannedActivities');
+      
+      if (plans.length === 0) {
+        container.innerHTML = '<p class="text-gray-400 text-center py-4">Belum ada aktivitas terjadwal</p>';
+        return;
+      }
+      
+      const activityIcons = {
+        buySeeds: '🛒',
+        planting: '🌱',
+        harvest: '🌾',
+        soilPrep: '🏗️',
+        irrigation: '💧',
+        maintenance: '🔧',
+        workshop: '📚',
+        other: '📋'
+      };
+      
+      const activityLabels = {
+        watering: 'Penyiraman',
+        fertilizing: 'Pemupukan',
+        pruning: 'Pemangkasan',
+        pestControl: 'Kontrol Hama',
+        inspection: 'Inspeksi',
+        cleaning: 'Pembersihan',
+        other: 'Lainnya'
+      };
+      
+      container.innerHTML = plans.map(plan => {
+        const date = new Date(plan.planDate);
+        const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        const isPast = date < new Date();
+        
+        return `
+          <div class="flex items-start justify-between p-4 border border-gray-200 rounded-lg ${plan.completed ? 'bg-green-50' : isPast ? 'bg-red-50' : 'bg-white'}">
+            <div class="flex items-start space-x-3 flex-1">
+              <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center text-2xl shadow-sm">
+                ${activityIcons[plan.planActivity]}
+              </div>
+              <div class="flex-1">
+                <h4 class="font-semibold text-gray-800 ${plan.completed ? 'line-through' : ''}">${activityLabels[plan.planActivity]}</h4>
+                <p class="text-sm text-gray-500">📅 ${dateStr}${plan.planTime ? ` • 🕐 ${plan.planTime}` : ''}</p>
+                ${plan.planNotes ? `<p class="text-sm text-gray-600 mt-1">${plan.planNotes}</p>` : ''}
+                ${plan.completed ? '<span class="inline-block mt-2 text-xs bg-green-600 text-white px-2 py-1 rounded">✓ Selesai</span>' : ''}
+                ${isPast && !plan.completed ? '<span class="inline-block mt-2 text-xs bg-red-600 text-white px-2 py-1 rounded">⚠️ Terlewat</span>' : ''}
+              </div>
+            </div>
+            <div class="flex space-x-2">
+              <button onclick="showEditPlanModal('${plan.id}')" class="text-blue-600 hover:text-blue-700 p-2">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button onclick="showDeletePlanConfirm('${plan.id}')" class="text-red-600 hover:text-red-700 p-2">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeMonth(delta) {
+      currentMonth.setMonth(currentMonth.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function showAddPlanModal() {
+      document.getElementById('addPlanModal').classList.remove('hidden');
+      document.getElementById('planDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('planTime').value = '';
+      document.getElementById('planActivity').value = 'buySeeds';
+      document.getElementById('planNotes').value = '';
+    }
+    
+    function closeAddPlanModal() {
+      document.getElementById('addPlanModal').classList.add('hidden');
+    }
+    
+    async function savePlan() {
+      const activity = document.getElementById('planActivity').value;
+      const date = document.getElementById('planDate').value;
+      const time = document.getElementById('planTime').value;
+      const notes = document.getElementById('planNotes').value.trim();
+      
+      if (!activity || !date) {
+        showCustomAlert("Mohon lengkapi aktivitas dan tanggal");
+        return;
+      }
+      
+      const btn = document.getElementById('savePlanBtnText');
+      btn.textContent = 'Menyimpan...';
+      
+      const newPlan = {
+        id: generateId(),
+        type: 'plan',
+        planActivity: activity,
+        planDate: date,
+        planTime: time,
+        planNotes: notes,
+        completed: false
+      };
+      
+      allData.push(newPlan);
+      saveData();
+      loadData();
+      renderCalendar();
+      closeAddPlanModal();
+      showCustomAlert("Aktivitas berhasil dijadwalkan! 📅");
+      
+      btn.textContent = 'Simpan';
+    }
+    
+    function showEditPlanModal(planId) {
+      const plan = allData.find(item => item.id === planId);
+      if (!plan) return;
+      
+      editingPlan = plan;
+      
+      document.getElementById('editPlanModal').classList.remove('hidden');
+      document.getElementById('editPlanActivity').value = plan.planActivity;
+      document.getElementById('editPlanDate').value = plan.planDate;
+      document.getElementById('editPlanTime').value = plan.planTime || '';
+      document.getElementById('editPlanNotes').value = plan.planNotes || '';
+      document.getElementById('editPlanCompleted').checked = plan.completed || false;
+    }
+    
+    function closeEditPlanModal() {
+      document.getElementById('editPlanModal').classList.add('hidden');
+      editingPlan = null;
+    }
+    
+    async function updatePlan() {
+      if (!editingPlan) return;
+      
+      const activity = document.getElementById('editPlanActivity').value;
+      const date = document.getElementById('editPlanDate').value;
+      const time = document.getElementById('editPlanTime').value;
+      const notes = document.getElementById('editPlanNotes').value.trim();
+      const completed = document.getElementById('editPlanCompleted').checked;
+      
+      if (!activity || !date) {
+        showCustomAlert("Mohon lengkapi aktivitas dan tanggal");
+        return;
+      }
+      
+      const btn = document.getElementById('updatePlanBtnText');
+      btn.textContent = 'Mengupdate...';
+      
+      const index = allData.findIndex(item => item.id === editingPlan.id);
+      if (index !== -1) {
+        allData[index] = {
+          ...editingPlan,
+          planActivity: activity,
+          planDate: date,
+          planTime: time,
+          planNotes: notes,
+          completed: completed
+        };
+        saveData();
+        loadData();
+        renderCalendar();
+        closeEditPlanModal();
+        showCustomAlert("Aktivitas berhasil diupdate! ✅");
+      }
+      
+      btn.textContent = 'Update';
+    }
+    
+    function showDeletePlanConfirm(planId) {
+      document.getElementById('deleteModalMessage').textContent = "Apakah Anda yakin ingin menghapus jadwal aktivitas ini?";
+      document.getElementById('deleteModal').classList.remove('hidden');
+      deleteCallback = async () => {
+        const btn = document.getElementById('confirmDeleteBtnText');
+        btn.textContent = 'Menghapus...';
+        
+        allData = allData.filter(item => item.id !== planId);
+        saveData();
+        loadData();
+        renderCalendar();
+        closeDeleteModal();
+        showCustomAlert("Jadwal aktivitas berhasil dihapus! 🗑️");
+        
+        btn.textContent = 'Hapus';
+      };
+    }
+
+    function showCustomAlert(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'fixed top-4 right-4 bg-white rounded-xl shadow-2xl p-4 z-50 max-w-sm border-l-4 border-green-500';
+      alertDiv.innerHTML = `
+        <div class="flex items-start space-x-3">
+          <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-info text-green-600 text-sm"></i>
+          </div>
+          <p class="text-sm text-gray-700">${message}</p>
+        </div>
+      `;
+      document.body.appendChild(alertDiv);
+      setTimeout(() => {
+        alertDiv.style.animation = 'fadeIn 0.3s ease-in-out reverse';
+        setTimeout(() => alertDiv.remove(), 300);
+      }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a82d66100546027',t:'MTc2NDc2MjUzMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
